@@ -1,6 +1,5 @@
-<div align="center">
 
-# 🚗 Car Sales Data Warehouse
+ Car Sales Data Warehouse
 
 **End-to-end data warehouse in PostgreSQL: CSV → staging → 3NF (Inmon) → star schema (Kimball) → Power BI**
 
@@ -12,13 +11,12 @@
 ![Kimball](https://img.shields.io/badge/Kimball-star%20schema-8957e5)
 ![DQ tests](https://img.shields.io/badge/DQ%20tests-13-orange)
 
-</div>
 
 <p align="center">
   <img src="docs/power_bi/images/dashboard_sales_overview.png" alt="Sales performance dashboard" width="850">
 </p>
 
-## 📌 About
+##  About
 
 A data warehouse for **No Limit Cars**, a used-car dealer selling in the USA, Canada and Mexico through offline and online channels.
 Two CSV extracts (offline and online sales) are loaded into PostgreSQL, cleaned, normalised into a 3NF core layer (Inmon)
@@ -26,15 +24,15 @@ and exposed as a dimensional model (Kimball) that feeds a three-page Power BI re
 
 **Highlights**
 
-- 🧱 **Layered architecture**: staging (`sa_sales`, `cl_sales`) → 3NF (`bl_3nf`) → dimensional model (`bl_dm`)
-- 🔁 **Incremental, repeatable loads** driven by PL/pgSQL procedures with a single master procedure per layer
-- 🕰️ **SCD Type 2** for customers, employees and dealers (3NF and DM)
-- 🗂️ **Partitioned fact table** `fct_sales_dd` (range partitioning by `transaction_dt`, managed by procedures)
-- 🪵 **Central logging** of every load step in `cl_sales.log_table`
-- 🧪 **13 SQL data quality tests** (normalisation, business keys, SCD, referential integrity, 3NF→DM reconciliation)
-- 🔐 **Role model**: `owner`, `worker`, `reader` with per-schema privileges
+-  **Layered architecture**: staging (`sa_sales`, `cl_sales`) → 3NF (`bl_3nf`) → dimensional model (`bl_dm`)
+-  **Incremental, repeatable loads** driven by PL/pgSQL procedures with a single master procedure per layer
+- ️ **SCD Type 2** for customers, employees and dealers (3NF and DM)
+- **Partitioned fact table** `fct_sales_dd` (range partitioning by `transaction_dt`, managed by procedures)
+-  **Central logging** of every load step in `cl_sales.log_table`
+-  **13 SQL data quality tests** (normalisation, business keys, SCD, referential integrity, 3NF→DM reconciliation)
+-  **Role model**: `owner`, `worker`, `reader` with per-schema privileges
 
-## 🏗️ Architecture
+##  Architecture
 
 ```mermaid
 flowchart LR
@@ -75,7 +73,7 @@ flowchart LR
 
 Unknown values are never `NULL`: every table has a default row (`-1`, `'n.a.'`, `1900-01-01`) that facts fall back to.
 
-## 🧩 Data model
+##  Data model
 
 ### Dimensional model (Kimball)
 
@@ -176,7 +174,7 @@ erDiagram
 Every table carries `source_system`, `source_entity` and `ta_insert_dt` / `ta_update_dt` technical columns, and SCD2 tables enforce
 non-overlapping validity (`start_dt`, `end_dt`, `is_active`) through check constraints.
 
-## ⚙️ ETL
+## ️ ETL
 
 Everything runs inside the database. Python only executes SQL files in order.
 
@@ -205,7 +203,7 @@ flowchart TD
 - **Logging**: every procedure writes success/failure, timestamp and message to `cl_sales.log_table`.
 - **Partitioning**: `cl_sales.partitioning()` creates monthly partitions of `fct_sales_dd`, attaches the latest three months and detaches older ones.
 
-## 🧪 Data quality
+##  Data quality
 
 13 tests in [`dq_checks/tests`](dq_checks/tests), each raising `<CODE>: FAIL` as an exception or `<CODE>: SUCCESS` as a notice.
 Full list with severities: [`docs/data_quality/test_catalog.md`](docs/data_quality/test_catalog.md).
@@ -218,7 +216,7 @@ Full list with severities: [`docs/data_quality/test_catalog.md`](docs/data_quali
 | 3NF integration | TI1–TI3 | referential integrity of sales to customers, cars and other dimensions |
 | DM | RD1, DD1 | 3NF → DM reconciliation, fact business key uniqueness |
 
-## 📊 Power BI report
+##  Power BI report
 
 Three pages: **Sales performance overview**, **Vehicles and customers**, **Employees and dealers**.
 Report description: [`docs/power_bi/report_description.md`](docs/power_bi/report_description.md). The `.pbix` file lives in [`power_bi/`](power_bi) (Git LFS).
@@ -227,25 +225,20 @@ Report description: [`docs/power_bi/report_description.md`](docs/power_bi/report
   <img src="docs/power_bi/images/dashboard_vehicles_customers.png" alt="Vehicles and customers page" width="850">
 </p>
 
-## 🚀 Quick start
+##  Quick start
 
 **Requirements:** PostgreSQL with the `file_fdw` extension (part of `contrib`) and Python 3 with `psycopg2`.
 
 ```bash
-# 1. create an empty database (name configurable via PGDATABASE, default: setup_test)
+
 createdb setup_test
 
-# 2. install the Python dependency
 pip install -r requirements.txt
 
-# 3. put car_sales_offline.csv and car_sales_online.csv in ../Car Sales (or set CAR_SALES_DIR)
-#    then create all objects and run the first load
 python etl_pipeline/run_sql.py setup --configure-csv
 
-# 4. run the data quality tests
 python etl_pipeline/run_tests.py
 
-# 5. later: load only new rows (insert them into cl_sales.cl_sales_base_dedup first)
 python etl_pipeline/run_sql.py incremental
 ```
 
@@ -256,7 +249,7 @@ Connection settings come from `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPAS
 
 More details: [`etl_pipeline/README.md`](etl_pipeline/README.md), [`dq_checks/README.md`](dq_checks/README.md).
 
-## 📁 Project structure
+##  Project structure
 
 ```text
 .
@@ -276,7 +269,7 @@ More details: [`etl_pipeline/README.md`](etl_pipeline/README.md), [`dq_checks/RE
 └── docs/                 business template, architecture diagrams, DQ test catalog, report description
 ```
 
-## 📚 Documentation
+##  Documentation
 
 - [Business template](docs/architecture/business_template.md): business background, datasets, grain, dimensions and facts
 - [Staging layer](docs/architecture/staging_layer.md)
